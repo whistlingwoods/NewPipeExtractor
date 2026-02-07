@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.Locale;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import static org.schabi.newpipe.extractor.utils.Utils.isNullOrEmpty;
 
@@ -359,6 +360,7 @@ public class StreamInfo extends Info {
         try {
             streamInfo.setLiveChat(extractor.hasLiveChat());
             streamInfo.setLiveChatContinuation(extractor.getLiveChatContinuation());
+            streamInfo.setSongMetadata(extractor.getSongMetadata());
         } catch (final Exception e) {
             streamInfo.addError(e);
         }
@@ -417,6 +419,7 @@ public class StreamInfo extends Info {
     private ContentAvailability contentAvailability = ContentAvailability.AVAILABLE;
     private boolean liveChat = false;
     private String liveChatContinuation = null;
+    private SongMetadata songMetadata = null;
 
     /**
      * Preview frames, e.g. for the storyboard / seekbar thumbnail preview
@@ -788,4 +791,13 @@ public class StreamInfo extends Info {
     public void setLiveChatContinuation(final String liveChatContinuation) {
         this.liveChatContinuation = liveChatContinuation;
     }
-}
+
+    @Nullable
+    public SongMetadata getSongMetadata() {
+        return songMetadata;
+    }
+
+    public void setSongMetadata(final SongMetadata songMetadata) {
+        this.songMetadata = songMetadata;
+    }
+)
