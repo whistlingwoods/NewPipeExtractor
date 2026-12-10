@@ -16,21 +16,20 @@ val lastCommitHash: String = providers.exec {
 }.standardOutput.asText.map { it.trim() }.get()
 
 plugins {
+    alias(libs.plugins.jetbrains.kotlin.jvm)
     alias(libs.plugins.google.protobuf)
     checkstyle
     `maven-publish`
     signing
 }
 
+kotlin {
+    explicitApi()
+}
+
 java {
     withSourcesJar()
     withJavadocJar()
-}
-
-sourceSets {
-    main {
-        java.srcDir("../timeago-parser/src/main/java")
-    }
 }
 
 // Protobuf files would uselessly end up in the JAR otherwise, see
@@ -72,10 +71,7 @@ checkstyle {
 
 // Exclude Protobuf generated files from Checkstyle
 tasks.checkstyleMain {
-    exclude(
-        "org/schabi/newpipe/extractor/services/youtube/protos",
-        "org/schabi/newpipe/extractor/timeago"
-    )
+    exclude("org/schabi/newpipe/extractor/services/youtube/protos")
 }
 
 tasks.checkstyleTest {
@@ -83,6 +79,8 @@ tasks.checkstyleTest {
 }
 
 dependencies {
+    api(projects.timeagoParser)
+
     implementation(libs.newpipe.nanojson)
     implementation(libs.jsoup)
     implementation(libs.google.jsr305)
