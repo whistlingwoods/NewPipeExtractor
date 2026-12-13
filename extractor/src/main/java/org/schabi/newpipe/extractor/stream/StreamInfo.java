@@ -812,4 +812,4 @@ public class StreamInfo extends Info {
     public void setLiveChatContinuation(final String liveChatContinuation) {
         this.liveChatContinuation = liveChatContinuation;
     }
-)
+}
