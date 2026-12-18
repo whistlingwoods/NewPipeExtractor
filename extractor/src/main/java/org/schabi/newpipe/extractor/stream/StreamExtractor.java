@@ -72,6 +72,14 @@ public abstract class StreamExtractor extends Extractor {
     }
 
     /**
+     * @return the SABR streaming configuration if available, or {@code null}
+     */
+    @Nullable
+    public SabrConfig getSabrConfig() {
+        return null;
+    }
+
+    /**
      * The original textual date provided by the service. Should be used as a fallback if
      * {@link #getUploadDate()} isn't provided by the service, or it fails for some reason.
      *

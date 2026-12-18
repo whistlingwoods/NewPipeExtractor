@@ -49,5 +49,11 @@ public enum DeliveryMethod {
      * </a> and <a href="https://www.bittorrent.org">Bitorrent's website</a> for more information
      * about the BitTorrent protocol
      */
-    TORRENT
+    TORRENT,
+
+    /**
+     * Used for {@link Stream}s served via YouTube's SABR (Server-Driven Adaptive Bitrate)
+     * streaming protocol using UMP framing.
+     */
+    SABR
 }

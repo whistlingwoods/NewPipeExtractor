@@ -43,4 +43,15 @@ final class ClientsConstants {
     // See https://theapplewiki.com/wiki/Firmware/Apple_Vision/26.x
     static final String VISIONOS_VERSION = "26.6.0.23O770";
     static final String VISIONOS_USER_AGENT_VERSION = "26_6_0";
+
+    // IOS_PRODUCER client fields
+
+    static final String IOS_PRODUCER_CLIENT_ID = "92";
+    static final String IOS_PRODUCER_CLIENT_NAME = "IOS_PRODUCER";
+    static final String IOS_PRODUCER_CLIENT_VERSION = "0.147.945";
+    static final String IOS_PRODUCER_DEVICE_MODEL = "iPhone16,2";
+    static final String IOS_PRODUCER_VERSION = "18.3.2.22D82";
+    static final String IOS_PRODUCER_USER_AGENT =
+            "com.google.ios.youtubeproducer/0.147.945 "
+                    + "(iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)";
 }
