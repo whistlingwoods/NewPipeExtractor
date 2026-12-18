@@ -47,8 +47,14 @@ public final class YoutubeJavaScriptPlayerManager {
     private static ParsingException sigDeobFuncExtractionEx;
     @Nullable
     private static ParsingException sigTimestampExtractionEx;
+    @Nullable
+    private static volatile NParamSolver nParamSolver;
 
     private YoutubeJavaScriptPlayerManager() {
+    }
+
+    public static void setNParamSolver(@Nullable final NParamSolver solver) {
+        nParamSolver = solver;
     }
 
     /**
@@ -233,6 +239,11 @@ public final class YoutubeJavaScriptPlayerManager {
         // has not been changed.
         // Throw again the corresponding stored exception in this case to improve performance
         if (throttlingDeobfFuncExtractionEx != null) {
+            final String solved = tryExternalNParamSolver(obfuscatedThrottlingParameter);
+            if (solved != null) {
+                CACHED_THROTTLING_PARAMETERS.put(obfuscatedThrottlingParameter, solved);
+                return streamingUrl.replace(obfuscatedThrottlingParameter, solved);
+            }
             throw throttlingDeobfFuncExtractionEx;
         }
 
@@ -242,13 +253,21 @@ public final class YoutubeJavaScriptPlayerManager {
                         YoutubeThrottlingParameterUtils.getDeobfuscationCode(
                                 cachedJavaScriptPlayerCode);
             } catch (final ParsingException e) {
-                // Store the exception for future calls of this method in order to improve
-                // performance
                 throttlingDeobfFuncExtractionEx = e;
+                final String solved = tryExternalNParamSolver(obfuscatedThrottlingParameter);
+                if (solved != null) {
+                    CACHED_THROTTLING_PARAMETERS.put(obfuscatedThrottlingParameter, solved);
+                    return streamingUrl.replace(obfuscatedThrottlingParameter, solved);
+                }
                 throw e;
             } catch (final Exception e) {
                 throttlingDeobfFuncExtractionEx = new ParsingException(
                         "Could not get throttling parameter deobfuscation JavaScript function", e);
+                final String solved = tryExternalNParamSolver(obfuscatedThrottlingParameter);
+                if (solved != null) {
+                    CACHED_THROTTLING_PARAMETERS.put(obfuscatedThrottlingParameter, solved);
+                    return streamingUrl.replace(obfuscatedThrottlingParameter, solved);
+                }
                 throw e;
             }
         }
@@ -269,9 +288,28 @@ public final class YoutubeJavaScriptPlayerManager {
             return streamingUrl.replace(
                     obfuscatedThrottlingParameter, deobfuscatedThrottlingParameter);
         } catch (final Exception e) {
+            final String solved = tryExternalNParamSolver(obfuscatedThrottlingParameter);
+            if (solved != null) {
+                CACHED_THROTTLING_PARAMETERS.put(obfuscatedThrottlingParameter, solved);
+                return streamingUrl.replace(obfuscatedThrottlingParameter, solved);
+            }
             // This shouldn't happen as the function validity is checked when it is extracted
             throw new ParsingException(
                     "Could not run throttling parameter deobfuscation JavaScript function", e);
+        }
+    }
+
+    @Nullable
+    private static String tryExternalNParamSolver(@Nonnull final String nParam) {
+        final NParamSolver solver = nParamSolver;
+        if (solver == null || cachedJavaScriptPlayerCode == null) {
+            return null;
+        }
+        try {
+            final String solved = solver.solveNParam(cachedJavaScriptPlayerCode, nParam);
+            return isNullOrEmpty(solved) ? null : solved;
+        } catch (final Exception e) {
+            return null;
         }
     }
 

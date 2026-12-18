@@ -22,6 +22,7 @@ final class ItagInfo implements Serializable {
     @Nonnull
     private final ItagItem itagItem;
     private boolean isUrl;
+    private boolean isSabr;
 
     /**
      * Creates a new {@code ItagInfo} instance.
@@ -74,5 +75,13 @@ final class ItagInfo implements Serializable {
      */
     boolean getIsUrl() {
         return isUrl;
+    }
+
+    void setIsSabr(final boolean isSabr) {
+        this.isSabr = isSabr;
+    }
+
+    boolean getIsSabr() {
+        return isSabr;
     }
 }
