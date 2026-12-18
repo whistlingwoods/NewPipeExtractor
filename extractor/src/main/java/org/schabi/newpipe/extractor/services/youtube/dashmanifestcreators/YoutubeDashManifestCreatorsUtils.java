@@ -1,7 +1,9 @@
 package org.schabi.newpipe.extractor.services.youtube.dashmanifestcreators;
 
 import static org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper.getOriginReferrerHeaders;
+import static org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper.getIosProducerUserAgent;
 import static org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper.getVisionOsUserAgent;
+import static org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper.isIosProducerStreamingUrl;
 import static org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper.isVisionOsStreamingUrl;
 import static org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper.isWebStreamingUrl;
 import static org.schabi.newpipe.extractor.utils.Utils.isNullOrEmpty;
@@ -618,6 +620,15 @@ public final class YoutubeDashManifestCreatorsUtils {
                         "".getBytes(StandardCharsets.UTF_8));
             } catch (final IOException | ExtractionException e) {
                 throw new CreationException("Could not get the VISIONOS streaming URL response", e);
+            }
+        } else if (isIosProducerStreamingUrl(baseStreamingUrl)) {
+            try {
+                return downloader.post(baseStreamingUrl,
+                        Map.of("User-Agent", List.of(getIosProducerUserAgent())),
+                        "".getBytes(StandardCharsets.UTF_8));
+            } catch (final IOException | ExtractionException e) {
+                throw new CreationException(
+                        "Could not get the IOS_PRODUCER streaming URL response", e);
             }
         }
 

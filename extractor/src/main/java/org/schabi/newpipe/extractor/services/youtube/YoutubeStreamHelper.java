@@ -25,6 +25,7 @@ import static org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper
 import static org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper.YOUTUBEI_V1_URL;
 import static org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper.generateTParameter;
 import static org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper.getClientVersion;
+import static org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper.getIosProducerUserAgent;
 import static org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper.getValidJsonResponseBody;
 import static org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper.getVisionOsUserAgent;
 import static org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper.getYouTubeHeaders;
@@ -35,6 +36,57 @@ public final class YoutubeStreamHelper {
     private static final String PLAYER = "player";
 
     private YoutubeStreamHelper() {
+    }
+
+    @Nonnull
+    public static JsonObject getWebPlayerResponse(
+            @Nonnull final Localization localization,
+            @Nonnull final ContentCountry contentCountry,
+            @Nonnull final String videoId,
+            @Nonnull final String cpn,
+            @Nullable final PoTokenResult poTokenResult,
+            @Nullable final Integer signatureTimestamp) throws IOException, ExtractionException {
+        final InnertubeClientRequestInfo innertubeClientRequestInfo =
+                InnertubeClientRequestInfo.ofWebClient();
+        innertubeClientRequestInfo.clientInfo.clientVersion = getClientVersion();
+
+        final Map<String, List<String>> headers = getYouTubeHeaders();
+
+        if (poTokenResult != null && !poTokenResult.visitorData.isEmpty()) {
+            innertubeClientRequestInfo.clientInfo.visitorData = poTokenResult.visitorData;
+        } else {
+            innertubeClientRequestInfo.clientInfo.visitorData =
+                    YoutubeParsingHelper.getVisitorDataFromInnertube(innertubeClientRequestInfo,
+                            localization, contentCountry, headers, YOUTUBEI_V1_URL, null, false);
+        }
+
+        final JsonBuilder<JsonObject> builder = prepareJsonBuilder(localization, contentCountry,
+                innertubeClientRequestInfo, null);
+
+        addVideoIdCpnAndOkChecks(builder, videoId, cpn);
+
+        if (signatureTimestamp != null) {
+            builder.object("playbackContext")
+                    .object("contentPlaybackContext")
+                    .value("signatureTimestamp", signatureTimestamp)
+                    .end()
+                    .end();
+        }
+
+        if (poTokenResult != null && !poTokenResult.playerRequestPoToken.isEmpty()) {
+            builder.object("serviceIntegrityDimensions")
+                    .value("poToken", poTokenResult.playerRequestPoToken)
+                    .end();
+        }
+
+        final byte[] body = JsonWriter.string(builder.done())
+                .getBytes(StandardCharsets.UTF_8);
+
+        final String url = YOUTUBEI_V1_URL + PLAYER + "?" + DISABLE_PRETTY_PRINT_PARAMETER;
+
+        return JsonUtils.toJsonObject(getValidJsonResponseBody(
+                getDownloader().postWithContentTypeJson(
+                        url, headers, body, localization)));
     }
 
     @Nonnull
@@ -87,6 +139,38 @@ public final class YoutubeStreamHelper {
         innertubeClientRequestInfo.clientInfo.visitorData =
                 YoutubeParsingHelper.getVisitorDataFromInnertube(innertubeClientRequestInfo,
                 localization, contentCountry, headers, YOUTUBEI_V1_URL, null, false);
+
+        final JsonBuilder<JsonObject> builder = prepareJsonBuilder(localization, contentCountry,
+                innertubeClientRequestInfo, null);
+
+        addVideoIdCpnAndOkChecks(builder, videoId, cpn);
+
+        final byte[] body = JsonWriter.string(builder.done())
+                .getBytes(StandardCharsets.UTF_8);
+
+        final String url = YOUTUBEI_V1_GAPIS_URL + PLAYER + "?" + DISABLE_PRETTY_PRINT_PARAMETER
+                + "&t=" + generateTParameter() + "&id=" + videoId;
+
+        return JsonUtils.toJsonObject(getValidJsonResponseBody(
+                getDownloader().postWithContentTypeJson(url, headers, body, localization)));
+    }
+
+    public static JsonObject getIosProducerPlayerResponse(
+            @Nonnull final ContentCountry contentCountry,
+            @Nonnull final Localization localization,
+            @Nonnull final String videoId,
+            @Nonnull final String cpn)
+            throws IOException, ExtractionException {
+        final InnertubeClientRequestInfo innertubeClientRequestInfo =
+                InnertubeClientRequestInfo.ofIosProducerClient();
+
+        final Map<String, List<String>> headers = Map.of(
+                "User-Agent", List.of(getIosProducerUserAgent()),
+                "X-Goog-Api-Format-Version", List.of("2"));
+
+        innertubeClientRequestInfo.clientInfo.visitorData =
+                YoutubeParsingHelper.getVisitorDataFromInnertube(innertubeClientRequestInfo,
+                        localization, contentCountry, headers, YOUTUBEI_V1_URL, null, false);
 
         final JsonBuilder<JsonObject> builder = prepareJsonBuilder(localization, contentCountry,
                 innertubeClientRequestInfo, null);

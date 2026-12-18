@@ -22,6 +22,7 @@ package org.schabi.newpipe.extractor.services.youtube;
 
 import static org.schabi.newpipe.extractor.NewPipe.getDownloader;
 import static org.schabi.newpipe.extractor.services.youtube.ClientsConstants.DESKTOP_CLIENT_PLATFORM;
+import static org.schabi.newpipe.extractor.services.youtube.ClientsConstants.IOS_PRODUCER_USER_AGENT;
 import static org.schabi.newpipe.extractor.services.youtube.ClientsConstants.VISIONOS_CLIENT_VERSION;
 import static org.schabi.newpipe.extractor.services.youtube.ClientsConstants.VISIONOS_DEVICE_MODEL;
 import static org.schabi.newpipe.extractor.services.youtube.ClientsConstants.VISIONOS_USER_AGENT_VERSION;
@@ -1097,6 +1098,11 @@ public final class YoutubeParsingHelper {
                 + ")";
     }
 
+    @Nonnull
+    public static String getIosProducerUserAgent() {
+        return IOS_PRODUCER_USER_AGENT;
+    }
+
     /**
      * Returns a {@link Map} containing the required YouTube Music headers.
      */
@@ -1338,6 +1344,10 @@ public final class YoutubeParsingHelper {
      */
     public static boolean isVisionOsStreamingUrl(@Nonnull final String url) {
         return Parser.isMatch(C_VISIONOS_PATTERN, url);
+    }
+
+    public static boolean isIosProducerStreamingUrl(@Nonnull final String url) {
+        return url.contains("c=IOS_PRODUCER");
     }
 
     /**

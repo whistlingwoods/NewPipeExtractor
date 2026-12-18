@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.Locale;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import static org.schabi.newpipe.extractor.utils.Utils.isNullOrEmpty;
 
@@ -161,6 +162,12 @@ public class StreamInfo extends Info {
             streamInfo.setHlsUrl(extractor.getHlsUrl());
         } catch (final Exception e) {
             streamInfo.addError(new ExtractionException("Couldn't get HLS manifest", e));
+        }
+
+        try {
+            streamInfo.setSabrConfig(extractor.getSabrConfig());
+        } catch (final Exception e) {
+            streamInfo.addError(e);
         }
 
         try {
@@ -417,6 +424,8 @@ public class StreamInfo extends Info {
     private ContentAvailability contentAvailability = ContentAvailability.AVAILABLE;
     private boolean liveChat = false;
     private String liveChatContinuation = null;
+    @Nullable
+    private SabrConfig sabrConfig = null;
 
     /**
      * Preview frames, e.g. for the storyboard / seekbar thumbnail preview
@@ -787,5 +796,14 @@ public class StreamInfo extends Info {
 
     public void setLiveChatContinuation(final String liveChatContinuation) {
         this.liveChatContinuation = liveChatContinuation;
+    }
+
+    @Nullable
+    public SabrConfig getSabrConfig() {
+        return sabrConfig;
+    }
+
+    public void setSabrConfig(@Nullable final SabrConfig sabrConfig) {
+        this.sabrConfig = sabrConfig;
     }
 }
